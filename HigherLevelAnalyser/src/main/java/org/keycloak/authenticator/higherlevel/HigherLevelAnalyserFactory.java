@@ -12,7 +12,7 @@ import java.util.List;
 
 public class HigherLevelAnalyserFactory implements AuthenticatorFactory {
 
-    public static final String PROVIDER_ID = "higher-level-analyser";
+    public static final String PROVIDER_ID = "final-level-analyser";
 
     private static final HigherLevelAnalyser SINGLETON = new HigherLevelAnalyser();
 
@@ -23,7 +23,7 @@ public class HigherLevelAnalyserFactory implements AuthenticatorFactory {
 
     @Override
     public String getDisplayType() {
-        return "Higher Level Analyser";
+        return "Final Level Analyser";
     }
 
     @Override
@@ -48,7 +48,7 @@ public class HigherLevelAnalyserFactory implements AuthenticatorFactory {
 
     @Override
     public String getHelpText() {
-        return "Compares user authLevel with LoA and stores the higher value in the user session.";
+        return "Compares user authLevel with LoA and stores the lesser value in the user session.";
     }
 
     @Override

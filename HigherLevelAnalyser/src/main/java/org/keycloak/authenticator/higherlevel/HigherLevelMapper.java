@@ -15,7 +15,7 @@ import org.keycloak.representations.IDToken;
 import java.util.*;
 
 public class HigherLevelMapper extends AbstractOIDCProtocolMapper implements OIDCAccessTokenMapper, OIDCIDTokenMapper, UserInfoTokenMapper {
-    public static final String PROVIDER_ID = "higher-level-mapper";
+    public static final String PROVIDER_ID = "final-level-mapper";
 
     private static final List<ProviderConfigProperty> configProperties = new ArrayList<>();
 
@@ -26,7 +26,7 @@ public class HigherLevelMapper extends AbstractOIDCProtocolMapper implements OID
 
     @Override
     public String getDisplayType() {
-        return "Higher Level Mapper";
+        return "Final Level Mapper";
     }
 
     @Override
@@ -46,15 +46,15 @@ public class HigherLevelMapper extends AbstractOIDCProtocolMapper implements OID
 
     @Override
     public String getHelpText() {
-        return "Adds the higher level of authentication to the token";
+        return "Adds the final level of authentication to the token";
     }
 
     @Override
     protected void setClaim(IDToken token, ProtocolMapperModel mappingModel, UserSessionModel userSession, KeycloakSession keycloakSession, ClientSessionContext clientSessionCtx) {
-        // 从UserSession中获取最高认证级别
+        // 从UserSession中获取最终认证级别
         String finalAuthLevel = userSession.getNote(Constants.FINAL_AUTH_LEVEL);
         
-        // 如果存在最高认证级别，则将其设置到token中
+        // 如果存在最终认证级别，则将其设置到token中
         if (finalAuthLevel != null) {
             OIDCAttributeMapperHelper.mapClaim(token, mappingModel, finalAuthLevel);
         } else {
