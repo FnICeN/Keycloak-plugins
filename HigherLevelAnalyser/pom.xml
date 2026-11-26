@@ -9,8 +9,8 @@
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>Higher Level Analyser Authenticator</name>
-    <description>Keycloak Authenticator SPI for comparing authLevel and LoA values</description>
+    <name>Higher Level Mapper</name>
+    <description>OIDC protocol mapper for AMR-based authentication strength</description>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>

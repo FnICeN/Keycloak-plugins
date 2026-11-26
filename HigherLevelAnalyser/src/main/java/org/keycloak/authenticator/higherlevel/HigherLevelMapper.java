@@ -19,6 +19,7 @@ import java.util.*;
 
 public class HigherLevelMapper extends AbstractOIDCProtocolMapper implements OIDCAccessTokenMapper, OIDCIDTokenMapper, UserInfoTokenMapper {
     public static final String PROVIDER_ID = "final-level-mapper";
+    private static final String AUTH_LEVEL_ATTRIBUTE = "authLevel";
     private static final Logger logger = Logger.getLogger(HigherLevelMapper.class);
 
     private static final List<ProviderConfigProperty> configProperties = new ArrayList<>();
@@ -60,13 +61,14 @@ public class HigherLevelMapper extends AbstractOIDCProtocolMapper implements OID
         Set<String> amr = new HashSet<>(AmrUtils.getAuthenticationExecutionReferences(executions, userSession.getRealm()));
         Integer strength = strengthFromAmr(amr);
         if (strength == null) {
-            logger.warnf("No valid pwd AMR found for user session %s; authentication strength omitted", userSession.getId());
+            logger.warnf("No valid pwd AMR for user session %s (amr=%s); authentication strength omitted",
+                    userSession.getId(), amr);
             clientSessionCtx.getClientSession().setNote(org.keycloak.models.Constants.LEVEL_OF_AUTHENTICATION, "0");
             token.setAcr("0");
             return;
         }
 
-        String rawAuthLevel = userSession.getUser().getFirstAttribute(Constants.AUTH_LEVEL_ATTRIBUTE);
+        String rawAuthLevel = userSession.getUser().getFirstAttribute(AUTH_LEVEL_ATTRIBUTE);
         Integer authLevel = parseAuthLevel(rawAuthLevel);
         int finalLevel = authLevel == null ? strength : Math.min(authLevel, strength);
 
@@ -74,6 +76,8 @@ public class HigherLevelMapper extends AbstractOIDCProtocolMapper implements OID
         clientSessionCtx.getClientSession().setNote(org.keycloak.models.Constants.LEVEL_OF_AUTHENTICATION, String.valueOf(strength));
         token.setAcr(String.valueOf(strength));
         OIDCAttributeMapperHelper.mapClaim(token, mappingModel, String.valueOf(finalLevel));
+        logger.infof("Authentication strength: userSession=%s, amr=%s, strength=%d, authLevel=%s, finalLevel=%d",
+                userSession.getId(), amr, strength, authLevel, finalLevel);
     }
 
     static Integer strengthFromAmr(Set<String> amr) {
